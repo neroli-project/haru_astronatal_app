@@ -53,6 +53,70 @@
             background: rgba(139, 92, 246, 0.4);
             border-radius: 3px;
         }
+        /* iOS Safari等のdate/time入力枠はみ出し防止 */
+        input[type="date"],
+        input[type="time"] {
+            -webkit-appearance: none;
+            appearance: none;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        /* PDF印刷時の白紙ページ発生防止＆レイアウト最適化 */
+        @media print {
+            @page {
+                margin: 10mm;
+            }
+            html, body {
+                height: auto !important;
+                min-height: 0 !important;
+                background: #ffffff !important;
+                color: #1e293b !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            header, aside, #nav-tabs-bar, button, select {
+                display: none !important;
+            }
+            main {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            section {
+                display: block !important;
+                width: 100% !important;
+            }
+            .glass-card {
+                background: #ffffff !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 10px !important;
+            }
+            .glass-card * {
+                color: #0f172a !important;
+            }
+            #natal-planets-grid-v2, #progress-card-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 10px !important;
+            }
+            #summary-textarea {
+                height: auto !important;
+                min-height: 500px !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border: 1px solid #cbd5e1 !important;
+                overflow: visible !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen font-sans pb-12 custom-scrollbar">
@@ -90,18 +154,18 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
+                        <div class="min-w-0">
                             <label class="block text-slate-300 font-medium mb-1">生年月日 <span class="text-rose-400">*</span></label>
-                            <input type="date" id="input-dob" value="1976-03-11" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-500">
+                            <input type="date" id="input-dob" value="1976-03-11" class="w-full min-w-0 max-w-full bg-slate-900/90 border border-slate-700/80 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-500">
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="flex justify-between items-center mb-1">
                                 <label class="text-slate-300 font-medium">出生時間</label>
                                 <label class="text-[10px] text-slate-400 flex items-center gap-1 cursor-pointer">
                                     <input type="checkbox" id="input-time-unknown" class="rounded bg-slate-800 border-slate-700 text-purple-600 focus:ring-0"> 時間不明
                                 </label>
                             </div>
-                            <input type="time" id="input-tob" value="00:50" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-500">
+                            <input type="time" id="input-tob" value="00:50" class="w-full min-w-0 max-w-full bg-slate-900/90 border border-slate-700/80 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-500">
                         </div>
                     </div>
 
@@ -159,7 +223,7 @@
         <section class="lg:col-span-8 space-y-4">
 
             <!-- Tab Buttons Header -->
-            <div class="flex flex-wrap items-center gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
+            <div id="nav-tabs-bar" class="flex flex-wrap items-center gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
                 <button id="nav-btn-natal" onclick="switchMainTab('natal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md">
                     1. 自分の本質 (12天体+サビアン)
                 </button>
@@ -191,6 +255,26 @@
                 <!-- Grid for Natal Planets -->
                 <div id="natal-planets-grid-v2" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <!-- Dynamic rendering -->
+                </div>
+
+                <!-- Natal Aspects Section (Below Natal Sabian Cards) -->
+                <div id="natal-aspects-section" class="space-y-3 pt-2">
+                    <div class="glass-card rounded-2xl p-4 border-indigo-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-indigo-300 flex items-center gap-2">
+                                <i class="fa-solid fa-diagram-project"></i> ネイタル天体同士の主要アスペクト＆サビアン共鳴
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                出生図内で角度（0°, 60°, 90°, 120°, 180°）を形成する天体ペアと、お互いのサビアンシンボルの組み合わせです。
+                            </p>
+                        </div>
+                        <span id="natal-aspects-count" class="text-xs bg-indigo-950/80 text-indigo-300 px-3 py-1 rounded-full border border-indigo-500/30 font-semibold self-start sm:self-auto">
+                            0件検出
+                        </span>
+                    </div>
+                    <div id="natal-aspects-grid" class="grid grid-cols-1 gap-3">
+                        <!-- Dynamic rendering for Natal Aspects -->
+                    </div>
                 </div>
             </div>
 
@@ -726,6 +810,7 @@
             durationYears: 5,
             activeYear: 2027,
             natalData: [],
+            natalAspects: [],
             progressData: [],
             calendarData: []
         };
@@ -861,6 +946,33 @@
             }
 
             return { hasAspect: false };
+        }
+
+        // ネイタル天体同士の主要アスペクト算出関数
+        function calculateNatalAspects(natalPlanets) {
+            const aspectsList = [];
+            for (let i = 0; i < natalPlanets.length; i++) {
+                for (let j = i + 1; j < natalPlanets.length; j++) {
+                    const p1 = natalPlanets[i];
+                    const p2 = natalPlanets[j];
+
+                    // ドラゴンヘッドとドラゴンテイルの常時180°ペアは除外
+                    if ((p1.body === 'Node' && p2.body === 'SouthNode') || (p1.body === 'SouthNode' && p2.body === 'Node')) {
+                        continue;
+                    }
+
+                    const aspRes = getAspectInfo(p1.totalDeg, p2.totalDeg);
+                    if (aspRes.hasAspect) {
+                        aspectsList.push({
+                            p1,
+                            p2,
+                            aspect: aspRes.aspect,
+                            exactDiff: aspRes.exactDiff
+                        });
+                    }
+                }
+            }
+            return aspectsList;
         }
 
         // 提案された年ごとのリアルなトランジットアスペクト動的計算機能
@@ -1135,6 +1247,9 @@
                 };
             });
 
+            // ネイタル天体同士のアスペクト計算
+            state.natalAspects = calculateNatalAspects(state.natalData);
+
             // プログレス計算（指定開始年ベース）
             state.progressData = calculateProgressData(birthDate, state.startYear);
 
@@ -1143,6 +1258,7 @@
 
             // 画面描画の更新
             renderNatalGridV2();
+            renderNatalAspects();
             renderCalendarTimeline();
             renderProgressGrid();
             renderSummaryText();
@@ -1197,6 +1313,60 @@
                         <span class="text-[10px] text-purple-400 font-bold block">サビアンシンボル (+1度繰り上げ)</span>
                         <p class="text-purple-200 font-bold">${p.sabian.title}</p>
                         <p class="text-slate-300 text-[11px] leading-relaxed mt-1">${p.sabian.meaning}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderNatalAspects() {
+            const grid = document.getElementById('natal-aspects-grid');
+            const countBadge = document.getElementById('natal-aspects-count');
+            if (!grid) return;
+
+            if (countBadge) {
+                countBadge.innerText = `${state.natalAspects.length}件検出`;
+            }
+
+            grid.innerHTML = '';
+            if (state.natalAspects.length === 0) {
+                grid.innerHTML = `<div class="glass-card rounded-xl p-4 text-xs text-slate-400 text-center">検出された主要アスペクトはありません。</div>`;
+                return;
+            }
+
+            state.natalAspects.forEach(item => {
+                const { p1, p2, aspect, exactDiff } = item;
+                const p1House = p1.house ? `<span class="text-[10px] px-1.5 py-0.2 bg-indigo-950/90 text-indigo-300 rounded border border-indigo-500/40 ml-1">第${p1.house}H</span>` : '';
+                const p2House = p2.house ? `<span class="text-[10px] px-1.5 py-0.2 bg-indigo-950/90 text-indigo-300 rounded border border-indigo-500/40 ml-1">第${p2.house}H</span>` : '';
+
+                const card = document.createElement('div');
+                card.className = "glass-card rounded-xl p-4 border-l-4 border-l-indigo-400 space-y-2.5";
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] px-2.5 py-0.5 rounded border ${aspect.color} font-bold">${aspect.symbol} ${aspect.name}（${aspect.nature}）</span>
+                            <h4 class="text-sm font-bold text-white">N${p1.name} × N${p2.name}</h4>
+                        </div>
+                        <span class="text-[11px] text-slate-400 font-mono">オーブ誤差: ${exactDiff}°</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
+                        <div class="bg-slate-950/60 p-2.5 rounded-lg border border-purple-500/20 space-y-1">
+                            <div class="flex items-center justify-between text-purple-300 font-bold">
+                                <span><i class="fa-solid ${p1.icon} text-[10px] mr-1"></i>N${p1.name}${p1House}</span>
+                                <span>${p1.symbol} ${p1.sign} ${p1.degMin}</span>
+                            </div>
+                            <p class="text-purple-100 font-semibold">${p1.sabian.title}</p>
+                            <p class="text-slate-400 text-[10px] leading-relaxed">${p1.sabian.meaning}</p>
+                        </div>
+                        <div class="bg-slate-950/60 p-2.5 rounded-lg border border-pink-500/20 space-y-1">
+                            <div class="flex items-center justify-between text-pink-300 font-bold">
+                                <span><i class="fa-solid ${p2.icon} text-[10px] mr-1"></i>N${p2.name}${p2House}</span>
+                                <span>${p2.symbol} ${p2.sign} ${p2.degMin}</span>
+                            </div>
+                            <p class="text-pink-100 font-semibold">${p2.sabian.title}</p>
+                            <p class="text-slate-400 text-[10px] leading-relaxed">${p2.sabian.meaning}</p>
+                        </div>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -1336,13 +1506,33 @@
 
             text += `■ 1. あなたの本質を示す主要天体＆サビアンシンボル\n`;
             state.natalData.forEach(p => {
+                if (state.timeUnknown && p.body === 'Moon') return;
                 const houseText = p.house ? ` [第${p.house}ハウス]` : '';
                 text += `・${p.name}（${p.title}）: ${p.symbol} ${p.sign} ${p.degMin}${houseText}\n`;
                 text += `  サビアン: ${p.sabian.title}\n\n`;
             });
 
+            text += `■ 1-2. ネイタル天体同士の主要アスペクト＆サビアン共鳴\n`;
+            const filteredNatalAspects = state.natalAspects.filter(item => {
+                if (state.timeUnknown && (item.p1.body === 'Moon' || item.p2.body === 'Moon')) return false;
+                return true;
+            });
+            if (filteredNatalAspects.length === 0) {
+                text += `  ※検出された主要アスペクトはありません。\n\n`;
+            } else {
+                filteredNatalAspects.forEach(item => {
+                    const { p1, p2, aspect, exactDiff } = item;
+                    const h1 = p1.house ? ` [第${p1.house}H]` : '';
+                    const h2 = p2.house ? ` [第${p2.house}H]` : '';
+                    text += `・N${p1.name} × N${p2.name}：${aspect.name} (${aspect.symbol} ${aspect.nature} / 誤差${exactDiff}°)\n`;
+                    text += `  └ N${p1.name}${h1}: ${p1.symbol} ${p1.sign} ${p1.degMin} / ${p1.sabian.title}\n`;
+                    text += `  └ N${p2.name}${h2}: ${p2.symbol} ${p2.sign} ${p2.degMin} / ${p2.sabian.title}\n\n`;
+                });
+            }
+
             text += `■ 2. プログレス主要天体（${state.startYear}年・満${state.progressData[0]?.age || 0}歳時の内面周期）\n`;
             state.progressData.forEach(p => {
+                if (state.timeUnknown && p.body === 'Moon') return;
                 text += `・${p.name}（${p.title}）: ${p.symbol} ${p.sign} ${p.degMin}\n`;
                 text += `  サビアン: ${p.sabian.title}\n\n`;
             });
@@ -1350,7 +1540,11 @@
             text += `■ 3. 運命のカレンダー（${state.startYear}年〜${state.startYear + state.durationYears - 1}年のトランジット＆回帰）\n`;
             const filterType = document.getElementById('calendar-type-filter')?.value || 'all';
             state.calendarData.forEach(yearItem => {
-                const filteredEvents = yearItem.events.filter(e => filterType === 'all' || e.type === filterType);
+                const filteredEvents = yearItem.events.filter(e => {
+                    if (filterType !== 'all' && e.type !== filterType) return false;
+                    if (state.timeUnknown && e.npBody === 'Moon') return false;
+                    return true;
+                });
                 text += `\n【${yearItem.year}年】\n`;
                 if (filteredEvents.length === 0) {
                     text += `  ※該当する主要イベントはありません。\n`;
